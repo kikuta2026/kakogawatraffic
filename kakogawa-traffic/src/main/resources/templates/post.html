@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>取り締まり情報の投稿</title>
+    <link rel="stylesheet" href="https://jsdelivr.net">
+</head>
+<body class="bg-light">
+<div class="container my-5" style="max-width: 600px;">
+
+    <div class="card shadow">
+        <div class="card-header bg-danger text-white fw-bold fs-5">
+            ⚠️ 新しい取り締まり情報の投稿
+        </div>
+        <div class="card-body p-4">
+            <p class="text-muted small">加古川市内での速度違反、一時停止違反などの目撃情報を共有してください。安全運転の向上につながります。</p>
+            
+            <!-- ユーザー投稿処理を呼び出すフォーム（マルチパートデータ対応） -->
+            <form th:action="@{/post/submit}" th:object="${enforcement}" method="post" enctype="multipart/form-data">
+                
+                <div class="mb-3">
+                    <label class="form-label fw-bold">📅 取り締まり日時 / 目撃日時</label>
+                    <input type="datetime-local" class="form-control" th:field="*{enforcementDate}" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">📍 取り締まり場所</label>
+                    <input type="text" class="form-control" th:field="*{location}" placeholder="例: 国道2号線 加古川駅前交差点付近" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">💬 取り締まり内容・詳細情報</label>
+                    <textarea class="form-control" th:field="*{description}" rows="4" placeholder="例: ネズミ捕り（速度取り締まり）をやっていました。警察官が植え込みの陰に隠れています。"></textarea>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold">📸 画像または動画の添付</label>
+                    <input type="file" class="form-control" name="file" accept="image/*,video/*">
+                    <div class="form-text">スマートフォンで撮影した写真やドラレコの動画ファイルを添付できます。</div>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-danger btn-lg fw-bold">この内容で情報を共有する</button>
+                    <a href="/" class="btn btn-outline-secondary">戻る</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

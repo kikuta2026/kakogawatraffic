@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>管理者メニュー</title>
+    <link rel="stylesheet" href="https://jsdelivr.net">
+</head>
+<body class="bg-light">
+<div class="container my-5" style="max-width: 600px;">
+
+    <div class="d-flex justify-content-between align-items-center mb-4 bg-dark text-white p-3 rounded shadow">
+        <h1 class="h4 mb-0">🛡️ 加古川市管理システム ［メニュー］</h1>
+        <form th:action="@{/admin/logout}" method="post" class="mb-0">
+            <button type="submit" class="btn btn-sm btn-outline-light">ログアウト</button>
+        </form>
+    </div>
+
+    <div class="card shadow-sm p-4 bg-white rounded">
+        <h3 class="h5 mb-4 text-secondary border-bottom pb-2">📂 操作を選択してください</h3>
+        
+        <div class="d-grid gap-3">
+            <!-- 💡【追加仕様】管理者による道路情報の入力画面リンク -->
+            <a th:href="@{/admin/input}" class="btn btn-primary btn-lg fw-bold py-3">✏️ 管理者として道路情報を入力する</a>
+            
+            <!-- 💡【追加仕様】ユーザー・管理者の投稿を修正・削除する画面リンク -->
+            <a th:href="@{/admin/list}" class="btn btn-success btn-lg fw-bold py-3">📋 投稿情報の編集・削除（一覧画面）</a>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

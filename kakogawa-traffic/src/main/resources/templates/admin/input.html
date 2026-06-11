@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>【管理】道路情報の新規入力</title>
+    <link rel="stylesheet" href="https://jsdelivr.net">
+</head>
+<body class="bg-light">
+<div class="container my-5" style="max-width: 600px;">
+
+    <div class="card shadow border-primary">
+        <div class="card-header bg-primary text-white fw-bold fs-5">
+            📢 道路情報の新規登録 (管理者専用)
+        </div>
+        <div class="card-body p-4">
+            <p class="text-muted small">ここから投稿した情報は、閲覧画面の投稿者名欄に「管理者」として強制的に記録・表示されます。</p>
+            
+            <form th:action="@{/admin/input/submit}" th:object="${enforcement}" method="post" enctype="multipart/form-data">
+                
+                <div class="mb-3">
+                    <label class="form-label fw-bold">📅 取締り・実施予定日時</label>
+                    <input type="datetime-local" class="form-control" th:field="*{enforcementDate}" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">📍 対象道路・場所</label>
+                    <input type="text" class="form-control" th:field="*{location}" placeholder="例: 明姫幹線 加古川町付近" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">💬 取り締まり詳細・公示内容</label>
+                    <textarea class="form-control" th:field="*{description}" rows="5" placeholder="詳細を入力してください"></textarea>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold">📸 公示画像・動画の添付</label>
+                    <input type="file" class="form-control" name="file" accept="image/*,video/*">
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary btn-lg fw-bold">この内容で情報を公示する</button>
+                    <a th:href="@{/admin/}" class="btn btn-outline-secondary">メニューに戻る</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

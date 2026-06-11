@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>【管理】情報の編集修正</title>
+    <link rel="stylesheet" href="https://jsdelivr.net">
+</head>
+<body class="bg-light">
+<div class="container my-5" style="max-width: 600px;">
+
+    <div class="card shadow border-success">
+        <div class="card-header bg-success text-white fw-bold fs-5">
+            ✏️ 登録情報の修正・編集（投稿者: <span th:text="${enforcement.posterName}"></span>）
+        </div>
+        <div class="card-body p-4">
+            
+            <form th:action="@{/admin/edit/{id}/update(id=${enforcement.id})}" th:object="${enforcement}" method="post" enctype="multipart/form-data">
+                
+                <div class="mb-3">
+                    <label class="form-label fw-bold">📅 取り締まり日時 / 目撃日時</label>
+                    <input type="datetime-local" class="form-control" th:field="*{enforcementDate}" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">📍 取り締まり場所</label>
+                    <input type="text" class="form-control" th:field="*{location}" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">💬 取り締まり内容・詳細（修正）</label>
+                    <textarea class="form-control" th:field="*{description}" rows="5"></textarea>
+                </div>
+
+                <div th:if="${enforcement.mediaPath != null}" class="mb-3 p-3 bg-light rounded text-center">
+                    <span class="text-muted d-block small mb-2">保管中の添付ファイル：</span>
+                    <img th:if="${enforcement.mediaPath.endsWith('.jpg') || enforcement.mediaPath.endsWith('.png') || enforcement.mediaPath.endsWith('.jpeg') || enforcement.mediaPath.endsWith('.gif')}" 
+                         th:src="${enforcement.mediaPath}" class="img-fluid rounded" style="max-height: 120px;">
+                    <video th:if="${enforcement.mediaPath.endsWith('.mp4') || enforcement.mediaPath.endsWith('.mov')}" 
+                           th:src="${enforcement.mediaPath}" controls class="w-100 rounded" style="max-height: 120px;"></video>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold">🔄 新しいメディアの添付（上書きする場合のみ）</label>
+                    <input type="file" class="form-control" name="file" accept="image/*,video/*">
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-success btn-lg fw-bold">修正内容を保存して更新</button>
+                    <a th:href="@{/admin/list}" class="btn btn-outline-secondary">リストに戻る</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>取り締まり情報詳細</title>
+    <link rel="stylesheet" href="https://jsdelivr.net">
+</head>
+<body class="bg-light">
+<div class="container my-5" style="max-width: 650px;">
+
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white fw-bold">
+            📋 道路取り締まり情報 詳細
+        </div>
+        <div class="card-body p-4">
+            
+            <table class="table table-bordered">
+                <tr>
+                    <th class="bg-light" style="width: 30%;">📅 日時</th>
+                    <td class="fw-bold text-primary" th:text="${#temporals.format(enforcement.enforcementDate, 'yyyy年MM月dd日 HH時mm分')}"></td>
+                </tr>
+                <tr>
+                    <th class="bg-light">📍 場所</th>
+                    <td class="fw-bold text-dark fs-5" th:text="${enforcement.location}"></td>
+                </tr>
+                <tr>
+                    <!-- 💡【追加仕様】投稿者名の表示（管理者は「管理者」になる） -->
+                    <th class="bg-light">👤 投稿者</th>
+                    <td>
+                        <span th:classappend="${enforcement.posterName == '管理者'} ? 'badge bg-dark fs-6' : 'text-muted'" 
+                              th:text="${enforcement.posterName}"></span>
+                    </td>
+                </tr>
+            </table>
+
+            <div class="mt-4 bg-light p-3 rounded border">
+                <h6 class="fw-bold border-bottom pb-2">📝 詳細情報・文字情報</h6>
+                <p class="mb-0 text-secondary" style="white-space: pre-wrap;" th:text="${enforcement.description}"></p>
+            </div>
+
+            <!-- 💡【追加仕様】添付画像・動画の表示エリア -->
+            <div th:if="${enforcement.mediaPath != null}" class="mt-4 text-center bg-dark p-2 rounded">
+                <!-- 画像判定 -->
+                <img th:if="${enforcement.mediaPath.endsWith('.jpg') || enforcement.mediaPath.endsWith('.png') || enforcement.mediaPath.endsWith('.jpeg') || enforcement.mediaPath.endsWith('.gif')}" 
+                     th:src="${enforcement.mediaPath}" class="img-fluid rounded" style="max-height: 400px;">
+                
+                <!-- 動画判定 -->
+                <video th:if="${enforcement.mediaPath.endsWith('.mp4') || enforcement.mediaPath.endsWith('.mov') || enforcement.mediaPath.endsWith('.webm')}" 
+                       th:src="${enforcement.mediaPath}" controls class="w-100 rounded" style="max-height: 400px;"></video>
+            </div>
+
+        </div>
+        <div class="card-footer bg-white border-top-0 p-3 text-between">
+            <a href="/user/list" class="btn btn-secondary">&larr; リストに戻る</a>
+            <span class="text-muted small float-end th:text" th:text="'投稿受付: ' + ${#temporals.format(enforcement.createdAt, 'yyyy/MM/dd HH:mm')}"></span>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>
