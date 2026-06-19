@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>登録された最新の取り締まり情報</title>
+<style>
+/* 背景：画面全体を優しく包む最背面（TOP と完全統一） */
+body {
+background-color: #F7FCFF !important;
+font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 
+'Hiragino Sans', sans-serif;
+min-height: 100vh;
+margin: 0;
+}
+/* 画面中央に配置するラッパー（TOP と完全統一） */
+.wrapper {
+min-height: 100vh;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+padding: 40px 20px;
+box-sizing: border-box;
+gap: 25px;
+}
+/* 外側の枠（水色チェック） */
+.outer-box {
+width: 100%;
+max-width: 680px;
+background-color: #ffffff;
+background-image:
+linear-gradient(90deg, rgba(3, 169, 244, 0.15) 50%, transparent 50%),
+linear-gradient(rgba(3, 169, 244, 0.15) 50%, transparent 50%);
+background-size: 30px 30px;
+border: 3px solid #81D4FA;
+border-radius: 24px;
+padding: 40px;
+box-shadow: 0 12px 35px rgba(3, 169, 244, 0.1);
+box-sizing: border-box;
+}
+/* 内側の白いメインカード（TOP のパディングを基準に踏襲） */
+.main-card {
+background-color: #ffffff;
+border: 1px solid #E1F5FE;
+border-radius: 16px;
+padding: 45px 30px;
+box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+box-sizing: border-box;
+width: 100%;
+}
+/* ヘッダーエリア */
+.card-header-flex {
+display: flex;
+justify-content: space-between;
+align-items: center;
+border-bottom: 2px solid #E1F5FE;
+padding-bottom: 20px;
+margin-bottom: 20px;
+width: 100%;
+}
+/* メインタイトル */
+.inner-title {
+font-size: 1.8rem !important;
+font-weight: bold;
+color: #333333;
+margin: 0;
+letter-spacing: 0.05em;
+}
+/* 🏠 TOP に戻る・詳細用のぷっくり立体ブルーボタン */
+.btn-back-home {
+display: inline-block;
+background: linear-gradient(180deg, #E1F5FE 0%, #B3E5FC 50%, #81D4FA 100%) !important;
+border-top: 1px solid #ffffff !important;
+border-left: 1px solid #B3E5FC !important;
+border-right: 1px solid #B3E5FC !important;
+border-bottom: 4px solid #0288D1 !important;
+border-radius: 12px;
+padding: 10px 22px;
+font-size: 1rem;
+font-weight: bold;
+color: #01579B !important;
+text-decoration: none;
+cursor: pointer;
+transition: all 0.1s ease;
+box-shadow: 0 4px 10px rgba(3, 169, 244, 0.15);
+}
+.btn-back-home:hover {
+background: linear-gradient(180deg, #B3E5FC 0%, #81D4FA 50%, #4FC3F7 100%) !important;
+color: #004d40;
+}
+.btn-back-home:active {
+border-bottom: 1px solid #0288D1 !important;
+transform: translateY(3px);
+box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+/* 📅 追加：並び替え用ボタングループのコンテナ */
+.sort-container {
+display: flex;
+justify-content: flex-end;
+gap: 10px;
+margin-bottom: 25px;
+width: 100%;
+}
+/* 📅 追加：並び替えボタン単体のぷっくり立体ライトグレー/水色デザイン */
+.btn-sort-item {
+display: inline-block;
+background: linear-gradient(180deg, #ffffff 0%, #f1f3f5 100%);
+border: 1px solid #ced4da;
+border-bottom: 3px solid #6c757d;
+border-radius: 8px;
+padding: 6px 14px;
+font-size: 0.9rem;
+font-weight: bold;
+color: #495057;
+text-decoration: none;
+cursor: pointer;
+transition: all 0.1s ease;
+}
+.btn-sort-item.active {
+background: linear-gradient(180deg, #E1F5FE 0%, #B3E5FC 100%);
+border: 1px solid #81D4FA;
+border-bottom: 3px solid #0288D1;
+color: #01579B;
+}
+.btn-sort-item:hover {
+opacity: 0.9;
+}
+.btn-sort-item:active {
+border-bottom: 1px solid #6c757d;
+transform: translateY(2px);
+}
+/* データがない時の案内表示 */
+.no-data-alert {
+background-color: #f8f9fa;
+color: #6c757d;
+border: 1px solid #e9ecef;
+padding: 25px;
+border-radius: 12px;
+text-align: center;
+font-weight: bold;
+font-size: 1.1rem;
+}
+/* 投稿カード一件ずつ */
+.info-card-item {
+display: flex;
+justify-content: space-between;
+align-items: center;
+background-color: #ffffff;
+border-radius: 16px;
+padding: 24px;
+margin-bottom: 20px;
+box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+box-sizing: border-box;
+width: 100%;
+transition: transform 0.2s ease;
+}
+.info-card-item:hover {
+transform: translateY(-2px);
+}
+/* 👑 左端線のクラス設定 */
+.border-admin {
+border-left: 6px solid #FF9800 !important;
+border-top: 1px solid #FFE0B2;
+border-right: 1px solid #FFE0B2;
+border-bottom: 1px solid #FFE0B2;
+background-color: #FFFDF9;
+}
+.border-police {
+border-left: 6px solid #0288D1 !important;
+border-top: 1px solid #E1F5FE;
+border-right: 1px solid #E1F5FE;
+border-bottom: 1px solid #E1F5FE;
+background-color: #F8FCFF;
+}
+.border-user {
+border-left: 6px solid #03A9F4 !important;
+border-top: 1px solid #E1F5FE;
+border-right: 1px solid #E1F5FE;
+border-bottom: 1px solid #E1F5FE;
+background-color: #FAFDFF;
+}
+/* カード内のコンテンツ配置 */
+.content-group {
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+gap: 8px;
+width: 100%;
+word-break: break-all;
+}
+/* 投稿者バッジ */
+.custom-badge {
+display: inline-block;
+padding: 4px 10px;
+font-size: 0.85rem;
+font-weight: bold;
+color: #ffffff;
+border-radius: 8px;
+}
+.bg-admin-badge { background-color: #FF9800; }
+.bg-police-badge { background-color: #0288D1; }
+.bg-user-badge { background-color: #868e96; }
+/* 目撃日時・場所 */
+.text-date-title { font-size: 1.3rem; font-weight: bold; color: #333333; margin: 0; }
+.text-location-desc { font-size: 1.1rem; color: #444444; margin: 0; line-height: 1.4; }
+/* ✨ 【重要】レスポンシブの外側に配置：「TOP に戻る」ボタンの基本スタイル ✨ */
+.btn-return-public {
+display: inline-flex !important;
+align-items: center;
+justify-content: center;
+padding: 10px 22px !important;
+box-sizing: border-box !important;
+text-decoration: none !important;
+background-color: #ffffff !important;
+border: 2px solid #81D4FA !important;
+border-radius: 12px !important;
+font-size: 1rem !important;
+font-weight: bold;
+cursor: pointer;
+transition: all 0.2s ease !important;
+}
+/* 🎨 文字のブルーグラデーション */
+.btn-return-public .gradient-text {
+background: linear-gradient(to right, #29B6F6 0%, #0288D1 100%) !important;
+-webkit-background-clip: text !important;
+-webkit-text-color: transparent !important;
+background-clip: text !important;
+text-fill-color: transparent !important;
+display: inline-block;
+}
+.btn-return-public:hover {
+background-color: #F7FCFF !important;
+border-color: #29B6F6 !important;
+box-shadow: 0 4px 10px rgba(3, 169, 244, 0.15);
+}
+.btn-return-public:active {
+transform: scale(0.98);
+box-shadow: none;
+}
+/* 📱 スマホ・タブレット用レスポンシブ対応 */
+@media (max-width: 576px) {
+.wrapper { padding: 40px 20px; gap: 25px; }
+.outer-box { padding: 40px; border-radius: 24px; }
+.main-card { padding: 35px 20px; border-radius: 16px; }
+.card-header-flex { flex-direction: column; align-items: stretch; gap: 16px; padding-bottom: 15px; margin-bottom: 20px; }
+.inner-title { font-size: 1.4rem !important; text-align: center; line-height: 1.4; }
+.sort-container { justify-content: center; margin-bottom: 15px; }
+.info-card-item { flex-direction: column; align-items: flex-start; gap: 10px; padding: 18px 14px; margin-bottom: 12px; }
+.text-date-title { font-size: 1.1rem; }
+.text-location-desc { font-size: 1rem; }
+.btn-return-public { width: 100%; text-align: center; box-sizing: border-box; padding: 12px 0 !important; font-size: 1.05rem !important; }
+}
+</style>
+</head>
+<body>
+<div class="wrapper">
+<div class="outer-box">
+<div class="main-card">
+    <!-- 上部ヘッダーエリア -->
+    <div class="card-header-flex">
+        <h1 class="inner-title">
+            📌 <span th:text="${selectedDate == 'すべての期間' ? '最新情報一覧' : selectedDate + ' の情報'}">最新情報一覧</span>
+        </h1>
+        <a th:href="@{/}" class="btn-return-public">
+            <span class="gradient-text">TOP に戻る</span>
+        </a>
+    </div>
+
+    <!-- 🛠️【機能追加：2】昇順・降順並び替えボタングループの配置 -->
+    <!-- 現在の選択状態（currentSort）に応じて「active」クラスを動的に切り替えます -->
+    <div class="sort-container" th:if="${selectedDate == 'すべての期間'}">
+        <a th:href="@{/user/list(sort='desc')}" class="btn-sort-item" th:classappend="${currentSort == 'desc'} ? 'active' : ''">
+            ⏳ 新しい順（降順）
+        </a>
+        <a th:href="@{/user/list(sort='asc')}" class="btn-sort-item" th:classappend="${currentSort == 'asc'} ? 'active' : ''">
+            ⏳ 古い順（昇順）
+        </a>
+    </div>
+	    <!-- データが一件もない場合のメッセージ -->
+	    <div th:if="${#lists.isEmpty(enforcements)}" class="no-data-alert">
+	        現在、投稿されている取り締まり情報はありません。
+	    </div>
+
+	    <!-- 縦並びの情報カード群（管理者・公式・一般で色分けを連動） -->
+	    <div th:each="info : ${enforcements}" class="info-card-item"
+	         th:classappend="${info.posterName == '兵庫県警公式'} ? 'border-police' : (${info.posterName == '管理者'} ? 'border-admin' : 'border-user')">
+	        
+	        <!-- 左側：テキストエリア -->
+	        <div class="content-group">
+	            <!-- 投稿者バッジ -->
+	            <span class="custom-badge"
+	                  th:classappend="${info.posterName == '兵庫県警公式'} ? 'bg-police-badge' : (${info.posterName == '管理者'} ? 'bg-admin-badge' : 'bg-user-badge')"
+	                  th:text="${info.posterName}">
+	                投稿者
+	            </span>
+	            
+	            <!-- 実施日時（00:00を自動検知して「終日重点」と表示するルールを完全維持） -->
+	            <h5 class="text-date-title">
+	                <span th:if="${info.posterName == '兵庫県警公式' && #temporals.format(info.enforcementDate, 'HH:mm') == '00:00'}"
+	                      th:text="${#temporals.format(info.enforcementDate, 'yyyy/MM/dd')} + ' 終日重点'"></span>
+	                <span th:unless="${info.posterName == '兵庫県警公式' && #temporals.format(info.enforcementDate, 'HH:mm') == '00:00'}"
+	                      th:text="${#temporals.format(info.enforcementDate, 'yyyy/MM/dd HH:mm')}">日時</span>
+	            </h5>
+	            
+	            <!-- 実施場所 -->
+	            <p class="text-location-desc">
+	                <strong>📍 場所:</strong> <span th:text="${info.location}">場所</span>
+	            </p>
+	            
+	            <!-- 詳細テキストプレビュー（「[元データ]:」以降のログテキストを自動で削ぎ落とすルールを完全維持） -->
+	            <p class="text-muted small mb-0 mt-1" style="white-space: pre-wrap;"
+	               th:text="${info.description != null && info.description.contains('[元データ]:') ? info.description.substring(0, info.description.indexOf('[元データ]:')).trim() : info.description}">詳細内容</p>
+	        </div>
+	        
+	        <!-- 右側：詳細ボタン（ぷっくり立体型を維持） -->
+	        <div class="text-end mt-2 mt-sm-0" style="min-width: 130px;">
+	            <a th:href="@{/user/detail/{id}(id=${info.id})}"
+	               class="btn-back-home" style="padding: 8px 16px; font-size: 0.95rem; white-space: nowrap;">
+	                詳細を見る
+	            </a>
+	        </div>
+	    </div> <!-- info-card-item 閉じ -->
+	</div> <!-- main-card 閉じ -->
+	<!-- 🛠️【機能追加：1】全体の情報リストページ最下部にカレンダーへ戻るリンクエリアを追加 -->
+	<!-- メインカードのすぐ下に配置し、TOP戻りと並べて直感的なナビゲーションを提供します -->
+	<div class="d-flex justify-content-center gap-3 mt-2" style="width: 100%;">
+	    <a th:href="@{/user/calendar}" class="btn-back-home" style="background: linear-gradient(180deg, #E8F5E9 0%, #C8E6C9 50%, #A5D6A7 100%) !important; border-bottom: 4px solid #388E3C !important; color: #1B5E20 !important; box-shadow: 0 4px 10px rgba(76, 175, 80, 0.15);">
+	        📅 カレンダー画面へ
+	    </a>
+	</div>
+
+	</div> <!-- outer-box 閉じ -->
+	</div> <!-- wrapper 閉じ -->
+	</body>
+	</html>
