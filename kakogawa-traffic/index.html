@@ -259,7 +259,7 @@ padding-right: 4px; /* スマホの画面端に寄りすぎないよう微調整
 <body>
 <div class="wrapper">
 <div class="top-logo-container">
-<img src="/4.png" th:src="@{/4.png}" class="top-logo-img" alt="ポータルロゴ">
+<img src="../4.png" class="top-logo-img" alt="ポータルロゴ">
 </div>
 <div class="outer-box">
 <div class="portal-card">
@@ -271,14 +271,14 @@ padding-right: 4px; /* スマホの画面端に寄りすぎないよう微調整
 市内の安全運転向上と取り締まり情報の共有のためのウェブサイトです。以下から目的の画面を選択してください。
 </div>
 <div class="button-container">
-<a th:href="@{/user/post}" class="custom-portal-btn btn-blue">
+<a href="user/post.html" class="custom-portal-btn btn-blue">
 <svg class="portal-btn-icon" viewBox="0 0 24 24">
 <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
 </svg>
 <span>取り締まり情報を投稿する</span>
 </a>
 <!-- 🛠️【動線修正】直接リストではなく、日付選択を挟むためにカレンダー（/user/calendar）へ誘導 -->
-<a th:href="@{/user/calendar}" class="custom-portal-btn btn-orange">
+<a href="user/calendar.html" class="custom-portal-btn btn-orange">
 <svg class="portal-btn-icon" viewBox="0 0 24 24">
 <circle cx="11" cy="11" r="7"/>
 <path d="M21 21l-4.3-4.3"/>
@@ -290,7 +290,7 @@ padding-right: 4px; /* スマホの画面端に寄りすぎないよう微調整
 </div> 
 <div class="admin-link-container">
  <!-- 🔄 リンク先を /admin/ から、認証ゲートである /login へピンポイント修正 -->
- <a th:href="@{/login}">
+ <a href="../login.html">
  <span>🛡️</span>
  <span>管理者用ページ</span>
  </a>
